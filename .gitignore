@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# R
+.Rhistory
+.RData
+
+# Rendered artifacts
+README.html
+
+# Local credentials
+.gmail_*_creds
+
+# Claude Code transient state
+.claude/

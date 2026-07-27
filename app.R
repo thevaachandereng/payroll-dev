@@ -16,7 +16,7 @@ options(shiny.sanitize.errors = FALSE)
 # SAMPLE DATA (DEFAULT) 
 # =====================================================
 sample_data <- tribble(
-  ~`STAFF NAME`, ~`STAFF TYPE`, ~`ACCOUNT NUMBER`, ~`IDENTIFICATION CARD`, ~EMAIL,
+  ~`STAFF NAME`, ~`STAFF TYPE`, ~`ACCOUNT NUMBER`, ~`BANK NAME`, ~`IDENTIFICATION CARD`, ~EMAIL,
   ~BASIC, ~`ANNUAL LEAVE`, ~ABSENCE, ~`MEDICAL LEAVE`, ~OT, ~SUNDAY,
   ~`ALLOWANCE TRANSPORT`,
   ~`ALLOWANCE`, ~`CASH ALLOWANCE`, ~`BIKE ALLOWANCE`,
@@ -24,14 +24,14 @@ sample_data <- tribble(
   ~`CASH ADVANCE COMPANY`, ~`CASH ADVANCE MANAGER`,
   ~`MARITAL STATUS`, ~CHILDREN,
   
-  "Ali Ahmad", "Field", "123-456-789", "900101-10-1234", "ali.ahmad@example.com",
+  "Ali Ahmad", "Field", "123-456-789", "Maybank", "900101-10-1234", "thevaasiinen@gmail.com",
   3500, 1, 0, 0, 0, 4, 150,
   100, 50, 0,
   0, 0,
   200, 0,
   "married_spouse_not_working", 2,
   
-  "Siti Noor", "Office", "987-654-321", "920202-08-5678", "siti.noor@example.com",
+  "Siti Noor", "Office", "987-654-321", "Public Bank", "920202-08-5678", "columbiaasset@gmail.com",
   4200, 0, 2, 0, 5, 6, 200,
   0, 0, 0,
   100, 0,
@@ -114,93 +114,108 @@ make_unique_sheet_name <- function(name, existing) {
 }
 
 # =====================================================
-# SOCSO TABLE 2025 (FIRST CATEGORY - EMPLOYER + EMPLOYEE)
+# SOCSO TABLE — Act 4 + SKBBK / Lindung 24 Jam (eff. 1 June 2026)
+# First Category: employer EI+Invalidity, employee Invalidity, NEW employee SKBBK
+# Second Category: employer EI only (employee SKBBK shown via skbbk column, same wage band)
+# Source: PERKESO "NewContributionRateIncludingSKBBK.pdf"
 # =====================================================
 socso_act4 <- tribble(
   ~wage_low, ~wage_high,
-  ~employer_fc, ~employee_fc, ~total_fc,
+  ~employer_fc, ~employee_fc, ~employee_skbbk, ~total_fc,
   ~employer_sc,
-  
-  0,    30,   0.40,  0.10,  0.50,  0.30,
-  30,    50,   0.70,  0.20,  0.90,  0.50,
-  50,    70,   1.10,  0.30,  1.40,  0.80,
-  70,   100,   1.50,  0.40,  1.90,  1.10,
-  100,   140,   2.10,  0.60,  2.70,  1.50,
-  140,   200,   2.95,  0.85,  3.80,  2.10,
-  200,   300,   4.35,  1.25,  5.60,  3.10,
-  300,   400,   6.15,  1.75,  7.90,  4.40,
-  400,   500,   7.85,  2.25, 10.10,  5.60,
-  500,   600,   9.65,  2.75, 12.40,  6.90,
-  600,   700,  11.35,  3.25, 14.60,  8.10,
-  700,   800,  13.15,  3.75, 16.90,  9.40,
-  800,   900,  14.85,  4.25, 19.10, 10.60,
-  900,  1000,  16.65,  4.75, 21.40, 11.90,
-  
-  1000,  1100,  18.35,  5.25, 23.60, 13.10,
-  1100,  1200,  20.15,  5.75, 25.90, 14.40,
-  1200,  1300,  21.85,  6.25, 28.10, 15.60,
-  1300,  1400,  23.65,  6.75, 30.40, 16.90,
-  1400,  1500,  25.35,  7.25, 32.60, 18.10,
-  1500,  1600,  27.15,  7.75, 34.90, 19.40,
-  1600,  1700,  28.85,  8.25, 37.10, 20.60,
-  1700,  1800,  30.65,  8.75, 39.40, 21.90,
-  1800,  1900,  32.35,  9.25, 41.60, 23.10,
-  1900,  2000,  34.15,  9.75, 43.90, 24.40,
-  
-  2000,  2100,  35.85, 10.25, 46.10, 25.60,
-  2100,  2200,  37.65, 10.75, 48.40, 26.90,
-  2200,  2300,  39.35, 11.25, 50.60, 28.10,
-  2300,  2400,  41.15, 11.75, 52.90, 29.40,
-  2400,  2500,  42.85, 12.25, 55.10,  30.60,
-  2500,  2600,  44.65, 12.75, 57.40,  31.90,
-  2600,  2700,  46.35, 13.25, 59.60,  33.10,
-  2700,  2800,  48.15, 13.75, 61.90,  34.40,
-  2800,  2900,  49.85, 14.25, 64.10,  35.60,
-  2900,  3000,  51.65, 14.75, 66.40,  36.90,
-  
-  3000,  3100,  53.35, 15.25, 68.60,  38.10,
-  3100,  3200,  55.15, 15.75, 70.90,  39.40,
-  3200,  3300,  56.85, 16.25, 73.10,  40.60,
-  3300,  3400,  58.65, 16.75, 75.40,  41.90,
-  3400,  3500,  60.35, 17.25, 77.60,  43.10,
-  3500,  3600,  62.15, 17.75, 79.90,  44.40,
-  3600,  3700,  63.85, 18.25, 82.10,  45.60,
-  3700,  3800,  65.65, 18.75, 84.40,  46.90,
-  3800,  3900,  67.35, 19.25, 86.60,  48.10,
-  3900,  4000,  69.15, 19.75, 88.90,  49.40,
-  
-  4000,  4100,  70.85, 20.25, 91.10,  50.60,
-  4100,  4200,  72.65, 20.75, 93.40,  51.90,
-  4200,  4300,  74.35, 21.25, 95.60,  53.10,
-  4300,  4400,  76.15, 21.75, 97.90,  54.40,
-  4400,  4500,  77.85, 22.25,100.10,  55.60,
-  4500,  4600,  79.65, 22.75,102.40,  56.90,
-  4600,  4700,  81.35, 23.25,104.60,  58.10,
-  4700,  4800,  83.15, 23.75,106.90,  59.40,
-  4800,  4900,  84.85, 24.25,109.10,  60.60,
-  4900,  5000,  86.65, 24.75,111.40,  61.90,
-  
-  5000,  5100,  88.35, 25.25,113.60,  63.10,
-  5100,  5200,  90.15, 25.75,115.90,  64.40,
-  5200,  5300,  91.85, 26.25,118.10,  65.60,
-  5300,  5400,  93.65, 26.75,120.40,  66.90,
-  5400,  5500,  95.35, 27.25,122.60,  68.10,
-  5500,  5600,  97.15, 27.75,124.90,  69.40,
-  5600,  5700,  98.85, 28.25,127.10,  70.60,
-  5700,  5800, 100.65, 28.75,129.40,  71.90,
-  5800,  5900, 102.35, 29.25,131.60,  73.10,
-  5900,  6000, 104.15, 29.75,133.90,  74.40,
-  
-  6000,    Inf, 104.15, 29.75,133.90,  74.40
+
+  0,    30,   0.40,  0.10,  0.20,   0.70,  0.30,
+  30,    50,   0.70,  0.20,  0.30,   1.20,  0.50,
+  50,    70,   1.10,  0.30,  0.50,   1.90,  0.80,
+  70,   100,   1.50,  0.40,  0.65,   2.55,  1.10,
+  100,   140,   2.10,  0.60,  0.90,   3.60,  1.50,
+  140,   200,   2.95,  0.85,  1.25,   5.05,  2.10,
+  200,   300,   4.35,  1.25,  1.85,   7.45,  3.10,
+  300,   400,   6.15,  1.75,  2.65,  10.55,  4.40,
+  400,   500,   7.85,  2.25,  3.35,  13.45,  5.60,
+  500,   600,   9.65,  2.75,  4.15,  16.55,  6.90,
+  600,   700,  11.35,  3.25,  4.85,  19.45,  8.10,
+  700,   800,  13.15,  3.75,  5.65,  22.55,  9.40,
+  800,   900,  14.85,  4.25,  6.35,  25.45, 10.60,
+  900,  1000,  16.65,  4.75,  7.15,  28.55, 11.90,
+
+  1000,  1100,  18.35,  5.25,  7.85,  31.45, 13.10,
+  1100,  1200,  20.15,  5.75,  8.65,  34.55, 14.40,
+  1200,  1300,  21.85,  6.25,  9.35,  37.45, 15.60,
+  1300,  1400,  23.65,  6.75, 10.15,  40.55, 16.90,
+  1400,  1500,  25.35,  7.25, 10.85,  43.45, 18.10,
+  1500,  1600,  27.15,  7.75, 11.65,  46.55, 19.40,
+  1600,  1700,  28.85,  8.25, 12.35,  49.45, 20.60,
+  1700,  1800,  30.65,  8.75, 13.15,  52.55, 21.90,
+  1800,  1900,  32.35,  9.25, 13.85,  55.45, 23.10,
+  1900,  2000,  34.15,  9.75, 14.65,  58.55, 24.40,
+
+  2000,  2100,  35.85, 10.25, 15.35,  61.45, 25.60,
+  2100,  2200,  37.65, 10.75, 16.15,  64.55, 26.90,
+  2200,  2300,  39.35, 11.25, 16.85,  67.45, 28.10,
+  2300,  2400,  41.15, 11.75, 17.65,  70.55, 29.40,
+  2400,  2500,  42.85, 12.25, 18.35,  73.45, 30.60,
+  2500,  2600,  44.65, 12.75, 19.15,  76.55, 31.90,
+  2600,  2700,  46.35, 13.25, 19.85,  79.45, 33.10,
+  2700,  2800,  48.15, 13.75, 20.65,  82.55, 34.40,
+  2800,  2900,  49.85, 14.25, 21.35,  85.45, 35.60,
+  2900,  3000,  51.65, 14.75, 22.15,  88.55, 36.90,
+
+  3000,  3100,  53.35, 15.25, 22.85,  91.45, 38.10,
+  3100,  3200,  55.15, 15.75, 23.65,  94.55, 39.40,
+  3200,  3300,  56.85, 16.25, 24.35,  97.45, 40.60,
+  3300,  3400,  58.65, 16.75, 25.15, 100.55, 41.90,
+  3400,  3500,  60.35, 17.25, 25.85, 103.45, 43.10,
+  3500,  3600,  62.15, 17.75, 26.65, 106.55, 44.40,
+  3600,  3700,  63.85, 18.25, 27.35, 109.45, 45.60,
+  3700,  3800,  65.65, 18.75, 28.15, 112.55, 46.90,
+  3800,  3900,  67.35, 19.25, 28.85, 115.45, 48.10,
+  3900,  4000,  69.15, 19.75, 29.65, 118.55, 49.40,
+
+  4000,  4100,  70.85, 20.25, 30.35, 121.45, 50.60,
+  4100,  4200,  72.65, 20.75, 31.15, 124.55, 51.90,
+  4200,  4300,  74.35, 21.25, 31.85, 127.45, 53.10,
+  4300,  4400,  76.15, 21.75, 32.65, 130.55, 54.40,
+  4400,  4500,  77.85, 22.25, 33.35, 133.45, 55.60,
+  4500,  4600,  79.65, 22.75, 34.15, 136.55, 56.90,
+  4600,  4700,  81.35, 23.25, 34.85, 139.45, 58.10,
+  4700,  4800,  83.15, 23.75, 35.65, 142.55, 59.40,
+  4800,  4900,  84.85, 24.25, 36.35, 145.45, 60.60,
+  4900,  5000,  86.65, 24.75, 37.15, 148.55, 61.90,
+
+  5000,  5100,  88.35, 25.25, 37.85, 151.45, 63.10,
+  5100,  5200,  90.15, 25.75, 38.65, 154.55, 64.40,
+  5200,  5300,  91.85, 26.25, 39.35, 157.45, 65.60,
+  5300,  5400,  93.65, 26.75, 40.15, 160.55, 66.90,
+  5400,  5500,  95.35, 27.25, 40.85, 163.45, 68.10,
+  5500,  5600,  97.15, 27.75, 41.65, 166.55, 69.40,
+  5600,  5700,  98.85, 28.25, 42.35, 169.45, 70.60,
+  5700,  5800, 100.65, 28.75, 43.15, 172.55, 71.90,
+  5800,  5900, 102.35, 29.25, 43.85, 175.45, 73.10,
+  5900,  6000, 104.15, 29.75, 44.65, 178.55, 74.40,
+
+  6000,    Inf, 104.15, 29.75, 44.65, 178.55, 74.40
 )
 
-calc_socso_fc <- function(wage) {
+calc_socso_fc <- function(wage, over_60 = FALSE) {
   r <- socso_act4 %>% filter(wage > wage_low, wage <= wage_high) %>% slice(1)
-  list(
-    employer_fc = as.numeric(r$employer_fc),
-    employee_fc = as.numeric(r$employee_fc),
-    total_fc    = as.numeric(r$total_fc)
-  )
+  if (over_60) {
+    # Second Category: employer pays EI-only rate, employee invalidity = 0,
+    # employee still pays SKBBK
+    list(
+      employer_fc     = as.numeric(r$employer_sc),
+      employee_fc     = 0,
+      employee_skbbk  = as.numeric(r$employee_skbbk),
+      total_fc        = as.numeric(r$employer_sc + r$employee_skbbk)
+    )
+  } else {
+    list(
+      employer_fc     = as.numeric(r$employer_fc),
+      employee_fc     = as.numeric(r$employee_fc),
+      employee_skbbk  = as.numeric(r$employee_skbbk),
+      total_fc        = as.numeric(r$total_fc)
+    )
+  }
 }
 
 # =====================================================
@@ -354,7 +369,7 @@ write_one_payslip <- function(wb, sheet, emp, pay_month, pay_date) {
   # DEDUCTIONS (RIGHT)
   # ======================
   writeData(wb, sheet, v("EMPLOYEE EPF"),   startCol = 4, startRow = 6)  # D6
-  writeData(wb, sheet, v("EMPLOYEE SOCSO"), startCol = 4, startRow = 7)  # D7
+  writeData(wb, sheet, round(v("EMPLOYEE SOCSO") + v("EMPLOYEE SKBBK"), 2), startCol = 4, startRow = 7)  # D7 (SOCSO + SKBBK)
   
   advance_d8 <- v("CASH ADVANCE COMPANY") +
     v("CASH ADVANCE MANAGER") +
@@ -581,7 +596,13 @@ server <- function(input, output, session) {
             downloadButton("download_excel", "Download Excel"),
             downloadButton("download_payslips", "Download Payslips (Excel)"),
             actionButton("email_all", "📧 Email Payslips (PDF)"),
-            verbatimTextOutput("email_status")
+            verbatimTextOutput("email_status"),
+            hr(),
+            h4("Bank Transfer Summary"),
+            tableOutput("bank_tbl"),
+            br(),
+            downloadButton("download_bank_csv", "Download Bank Summary (CSV)"),
+            downloadButton("download_bank_excel", "Download Bank Summary (Excel)")
           )
         )
       )
@@ -605,6 +626,7 @@ server <- function(input, output, session) {
     df <- ensure_col(df, "STAFF NAME", "")
     df <- ensure_col(df, "IDENTIFICATION CARD", "")
     df <- ensure_col(df, "ACCOUNT NUMBER", "")
+    df <- ensure_col(df, "BANK NAME", "")
     df <- ensure_col(df, "STAFF TYPE", "Office")
     df <- ensure_col(df, "MARITAL STATUS", "single")
     df <- ensure_col(df, "EMAIL", "")
@@ -700,12 +722,13 @@ server <- function(input, output, session) {
         .epf   = list(calc_epf(`BASIC PAYABLE`, over_60 = OVER_60)),
         `EMPLOYEE EPF` = .epf$employee,
         `EMPLOYER EPF` = .epf$employer,
-        .socso = list(calc_socso_fc(`STATUTORY WAGE`)),
+        .socso = list(calc_socso_fc(`STATUTORY WAGE`, over_60 = OVER_60)),
         .eis   = list(calc_eis(`STATUTORY WAGE`)),
         
         
         `EMPLOYER SOCSO` = .socso$employer_fc,
         `EMPLOYEE SOCSO` = .socso$employee_fc,
+        `EMPLOYEE SKBBK` = .socso$employee_skbbk,
         
         `EMPLOYER EIS`   = .eis$employer_eis,
         `EMPLOYEE EIS`   = .eis$employee_eis,
@@ -730,6 +753,7 @@ server <- function(input, output, session) {
           `STATUTORY WAGE` -
           `EMPLOYEE EPF` -
           `EMPLOYEE SOCSO` -
+          `EMPLOYEE SKBBK` -
           `EMPLOYEE EIS` -
           `INCOME TAX`,
         
@@ -741,6 +765,7 @@ server <- function(input, output, session) {
         `TOTAL DEDUCTIONS` =
           `EMPLOYEE EPF` +
           `EMPLOYEE SOCSO` +
+          `EMPLOYEE SKBBK` +
           `EMPLOYEE EIS` +
           `INCOME TAX` +
           `OTHER DEDUCTIONS TOTAL`
@@ -750,7 +775,7 @@ server <- function(input, output, session) {
                                 "TOTAL DEDUCTIONS", "TOTAL EMPLOYER COST")),
           ~ round(.x, 2))) %>%
       select(
-        `STAFF NAME`, `ACCOUNT NUMBER`, `IDENTIFICATION CARD`,
+        `STAFF NAME`, `ACCOUNT NUMBER`, `BANK NAME`, `IDENTIFICATION CARD`,
         EMAIL, `MARITAL STATUS`, CHILDREN,
         `ANNUAL LEAVE`, ABSENCE, `MEDICAL LEAVE`, `STAFF TYPE`,
         BASIC, `DAILY PAY`, `NO PAY LEAVE`, `BASIC PAYABLE`,
@@ -773,7 +798,7 @@ server <- function(input, output, session) {
         
         `GROSS SALARY`,
         `EMPLOYER EPF`, `EMPLOYEE EPF`,
-        `EMPLOYER SOCSO`, `EMPLOYEE SOCSO`,
+        `EMPLOYER SOCSO`, `EMPLOYEE SOCSO`, `EMPLOYEE SKBBK`,
         `EMPLOYER EIS`, `EMPLOYEE EIS`,
         `INCOME TAX`,
         `NETT PAY`,
@@ -889,7 +914,7 @@ server <- function(input, output, session) {
           to = emp$EMAIL[[1]],
           from = "devderaseran@gmail.com",
           subject = paste0("Payslip - ", input$pay_month),
-          credentials = blastula::creds_file("~/.gmail_payroll_creds")
+          credentials = blastula::creds_file("~/.gmail_devderaseran_creds")
         )
         
         sent <- sent + 1
@@ -907,10 +932,50 @@ server <- function(input, output, session) {
     if (length(failed) > 0) {
       msg <- paste0(msg, "\n\n", paste(failed, collapse = "\n"))
     }
-    
+
     email_status(msg)
   })
-  
+
+  # -------------------------
+  # BANK TRANSFER SUMMARY
+  # -------------------------
+  bank_summary <- reactive({
+    payroll() %>%
+      transmute(
+        `NAME` = `STAFF NAME`,
+        `Bank` = `BANK NAME`,
+        `Account Number` = `ACCOUNT NUMBER`,
+        `Total (RM)` = round(`FINAL PAY`, 2)
+      )
+  })
+
+  output$bank_tbl <- renderTable({
+    bank_summary()
+  }, striped = TRUE, bordered = TRUE, spacing = "s")
+
+  output$download_bank_csv <- downloadHandler(
+    filename = function() {
+      paste0("bank_transfer_summary_", input$pay_month, ".csv")
+    },
+    content = function(file) {
+      write.csv(bank_summary(), file, row.names = FALSE)
+    }
+  )
+
+  output$download_bank_excel <- downloadHandler(
+    filename = function() {
+      paste0("bank_transfer_summary_", input$pay_month, ".xlsx")
+    },
+    content = function(file) {
+      openxlsx::write.xlsx(
+        bank_summary(),
+        file,
+        overwrite = TRUE
+      )
+    },
+    contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  )
+
 }
 
 shinyApp(ui, server)

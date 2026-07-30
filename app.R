@@ -22,21 +22,21 @@ sample_data <- tribble(
   ~`ALLOWANCE`, ~`CASH ALLOWANCE`, ~`BIKE ALLOWANCE`,
   ~`ADVANCE-DIRECT PBB TRANSFER`, ~`ALLOWANCE-PREPAYMENT`,
   ~`CASH ADVANCE COMPANY`, ~`CASH ADVANCE MANAGER`,
-  ~`MARITAL STATUS`, ~CHILDREN,
+  ~`MARITAL STATUS`, ~CHILDREN, ~SKBBK,
   
   "Ali Ahmad", "Field", "123-456-789", "Maybank", "900101-10-1234", "thevaasiinen@gmail.com",
   3500, 1, 0, 0, 0, 4, 150,
   100, 50, 0,
   0, 0,
   200, 0,
-  "married_spouse_not_working", 2,
-  
+  "married_spouse_not_working", 2, TRUE,
+
   "Siti Noor", "Office", "987-654-321", "Public Bank", "920202-08-5678", "columbiaasset@gmail.com",
   4200, 0, 2, 0, 5, 6, 200,
   0, 0, 0,
   100, 0,
   0, 100,
-  "single", 0
+  "single", 0, TRUE
 )
 
 
@@ -639,6 +639,7 @@ server <- function(input, output, session) {
     df <- ensure_col(df, "SUNDAY", 0)
     df <- ensure_col(df, "CHILDREN", 0)
     df <- ensure_col(df, "OVER_60", FALSE)
+    df <- ensure_col(df, "SKBBK", TRUE)
     
     df <- ensure_col(df, "ALLOWANCE TRANSPORT", 0)
     df <- ensure_col(df, "CASH ADVANCE COMPANY", 0)
@@ -693,6 +694,7 @@ server <- function(input, output, session) {
         OVERTIME  = ifelse(`STAFF TYPE` == "Office", `OT/HOUR` * OT, 0),
         
         OVER_60 = as.logical(replace_na(OVER_60, FALSE)),
+        SKBBK   = as.logical(replace_na(SKBBK, TRUE)),
         
         `SUNDAY PAY` = dplyr::case_when(
           `STAFF TYPE` == "Field"  ~ ifelse(SUNDAY > 0, (`BASIC PAYABLE` / input$days) * input$sunday_multiplier * SUNDAY, 0),
@@ -728,7 +730,7 @@ server <- function(input, output, session) {
         
         `EMPLOYER SOCSO` = .socso$employer_fc,
         `EMPLOYEE SOCSO` = .socso$employee_fc,
-        `EMPLOYEE SKBBK` = .socso$employee_skbbk,
+        `EMPLOYEE SKBBK` = ifelse(SKBBK, .socso$employee_skbbk, 0),
         
         `EMPLOYER EIS`   = .eis$employer_eis,
         `EMPLOYEE EIS`   = .eis$employee_eis,

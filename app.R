@@ -290,7 +290,11 @@ eis_act800 <- tribble(
   6000,   Inf, 11.90, 11.90, 23.80
 )
 
-calc_eis <- function(wage) {
+calc_eis <- function(wage, over_60 = FALSE) {
+  # EIS (Act 800) covers ages 18-60 only: no contribution either side at 60+
+  if (over_60) {
+    return(list(employer_eis = 0, employee_eis = 0, total_eis = 0))
+  }
   r <- eis_act800 %>% filter(wage > wage_low, wage <= wage_high) %>% slice(1)
   list(
     employer_eis = as.numeric(r$employer_eis),
@@ -332,8 +336,11 @@ calc_pcb <- function(monthly_salary, status, children, epf_employee_monthly) {
   
   annual_tax <- tax_annual_from_brackets(chargeable_annual)
   rebate_self <- ifelse(chargeable_annual <= 35000, 400, 0)
-  
-  round(max(annual_tax - rebate_self, 0) / 12, 2)
+  # Spouse rebate: extra RM400 when spouse has no income (joint assessment)
+  rebate_spouse <- ifelse(chargeable_annual <= 35000 &
+                            status == "married_spouse_not_working", 400, 0)
+
+  round(max(annual_tax - rebate_self - rebate_spouse, 0) / 12, 2)
 }
 
 write_one_payslip <- function(wb, sheet, emp, pay_month, pay_date) {
@@ -424,7 +431,8 @@ calc_epf <- function(wage, over_60 = FALSE) {
     
     if (!over_60) {
       emp_raw <- base * 0.11
-      er_raw  <- base * 0.13
+      # Jadual Ketiga: employer 13% only up to RM5,000 monthly wage, 12% above
+      er_raw  <- base * ifelse(wage <= 5000, 0.13, 0.12)
     } else {
       emp_raw <- 0
       er_raw  <- base * 0.04
@@ -725,7 +733,7 @@ server <- function(input, output, session) {
         `EMPLOYEE EPF` = .epf$employee,
         `EMPLOYER EPF` = .epf$employer,
         .socso = list(calc_socso_fc(`STATUTORY WAGE`, over_60 = OVER_60)),
-        .eis   = list(calc_eis(`STATUTORY WAGE`)),
+        .eis   = list(calc_eis(`STATUTORY WAGE`, over_60 = OVER_60)),
         
         
         `EMPLOYER SOCSO` = .socso$employer_fc,
